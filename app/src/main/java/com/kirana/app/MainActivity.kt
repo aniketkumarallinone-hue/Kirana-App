@@ -7,8 +7,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -36,7 +34,6 @@ class MainActivity : ComponentActivity() {
                 var quantity by remember { mutableStateOf("") }
                 var purchaseDate by remember { mutableStateOf("") }
                 var category by remember { mutableStateOf("") }
-
                 var message by remember { mutableStateOf("") }
                 var isSaving by remember { mutableStateOf(false) }
 
@@ -46,72 +43,84 @@ class MainActivity : ComponentActivity() {
                     products = dao.getAllProducts()
                 }
 
-                Column(
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp)
+                        .padding(horizontal = 16.dp),
+                    contentPadding = PaddingValues(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = "किराना ऐप",
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                    item {
+                        Text(
+                            text = "किराना ऐप",
+                            style = MaterialTheme.typography.headlineMedium
+                        )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(
-                        text = "नया सामान जोड़ें",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                        Text(
+                            text = "नया सामान जोड़ें",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
 
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState())
-                    ) {
+                    item {
                         OutlinedTextField(
                             value = itemName,
                             onValueChange = { itemName = it },
                             label = { Text("सामान का नाम") },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
+                    item {
                         OutlinedTextField(
                             value = purchaseRate,
                             onValueChange = { purchaseRate = it },
                             label = { Text("खरीद रेट") },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
+                    item {
                         OutlinedTextField(
                             value = saleRate,
                             onValueChange = { saleRate = it },
                             label = { Text("बिक्री रेट") },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
+                    item {
                         OutlinedTextField(
                             value = quantity,
                             onValueChange = { quantity = it },
                             label = { Text("मात्रा") },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
+                    item {
                         OutlinedTextField(
                             value = purchaseDate,
                             onValueChange = { purchaseDate = it },
-                            label = { Text("खरीद तारीख (जैसे 05-12-2026)") },
+                            label = {
+                                Text("खरीद तारीख (जैसे 05-12-2026)")
+                            },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
+                    item {
                         OutlinedTextField(
                             value = category,
                             onValueChange = { category = it },
                             label = { Text("कैटेगरी (वैकल्पिक)") },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
+                    item {
                         Button(
                             onClick = {
                                 val name = itemName.trim()
@@ -123,9 +132,12 @@ class MainActivity : ComponentActivity() {
                                 if (name.isEmpty() || date.isEmpty()) {
                                     message = "सामान का नाम और तारीख भरें"
                                 } else if (
-                                    purchase == null || sale == null ||
-                                    qty == null || purchase < 0 ||
-                                    sale < 0 || qty <= 0
+                                    purchase == null ||
+                                    sale == null ||
+                                    qty == null ||
+                                    purchase < 0 ||
+                                    sale < 0 ||
+                                    qty <= 0
                                 ) {
                                     message = "रेट और मात्रा सही भरें"
                                 } else {
@@ -156,7 +168,7 @@ class MainActivity : ComponentActivity() {
 
                                             message = "सामान सफलतापूर्वक सेव हो गया"
                                         } catch (e: Exception) {
-                                            message = "सामान सेव नहीं हुआ: ${e.message}"
+                                            message = "सामान सेव नहीं हुआ"
                                         } finally {
                                             isSaving = false
                                         }
@@ -166,50 +178,47 @@ class MainActivity : ComponentActivity() {
                             enabled = !isSaving,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(if (isSaving) "सेव हो रहा है..." else "सामान सेव करें")
+                            Text(
+                                if (isSaving) "सेव हो रहा है..."
+                                else "सामान सेव करें"
+                            )
                         }
 
                         if (message.isNotEmpty()) {
                             Text(
                                 text = message,
-                                modifier = Modifier.padding(top = 8.dp)
+                                modifier = Modifier.padding(top = 4.dp)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    item {
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(
-                        text = "कुल सामान: ${products.size}",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                        Text(
+                            text = "कुल सामान: ${products.size}",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
 
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                    ) {
-                        items(products) { product ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
+                    items(products) { product ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp)
-                                ) {
-                                    Text(
-                                        text = product.itemName,
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text("खरीद रेट: ₹${product.purchaseRate}")
-                                    Text("बिक्री रेट: ₹${product.saleRate}")
-                                    Text("मात्रा: ${product.quantity}")
-                                    Text("खरीद तारीख: ${product.purchaseDate}")
+                                Text(
+                                    text = product.itemName,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text("खरीद रेट: ₹${product.purchaseRate}")
+                                Text("बिक्री रेट: ₹${product.saleRate}")
+                                Text("मात्रा: ${product.quantity}")
+                                Text("खरीद तारीख: ${product.purchaseDate}")
 
-                                    if (product.category.isNotEmpty()) {
-                                        Text("कैटेगरी: ${product.category}")
-                                    }
+                                if (product.category.isNotEmpty()) {
+                                    Text("कैटेगरी: ${product.category}")
                                 }
                             }
                         }
